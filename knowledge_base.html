@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人知识库</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="knowledge_base.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="knowledge-base-container">
+        <!-- 顶部导航栏 -->
+        <header class="top-nav">
+            <div class="logo-container">
+                <input type="text" class="logo-input" id="kbLogoInput" value="知识库" placeholder="输入用户名">
+            </div>
+            <div class="welcome-message" id="welcomeMessage"></div>
+            <div class="search-box">
+                <input type="text" id="tag-search" placeholder="搜索内容... (Ctrl+K)">
+                <button class="search-btn"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="action-buttons">
+                <button class="add-knowledge-btn"><i class="fas fa-plus"></i> 新建</button>
+                <button class="import-btn"><i class="fas fa-upload"></i> 导入</button>
+                <button class="backup-btn"><i class="fas fa-download"></i> 备份</button>
+                <button class="settings-btn"><i class="fas fa-cog"></i> 设置</button>
+                <button class="help-btn"><i class="fas fa-question-circle"></i> 使用说明</button>
+            </div>
+        </header>
+        
+        <!-- 悬浮速记按钮 -->
+        <button class="floating-btn" id="floating-btn"><i class="fas fa-plus"></i></button>
+        
+        <!-- 导入文件输入 -->
+        <input type="file" id="file-import" style="display: none;" accept=".pdf,.doc,.docx,.txt">
+
+        <!-- 左侧分类导航 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>分类</h3>
+                <button class="toggle-sidebar-btn"><i class="fas fa-chevron-left"></i></button>
+            </div>
+            <nav class="category-nav">
+                <ul>
+                    <li class="active"><a href="#" class="category-link"><i class="fas fa-home"></i> 全部</a></li>
+                    <li class="category-item">
+                        <a href="#" class="category-link"><i class="fas fa-book"></i> 生活感悟随笔</a>
+                        <button class="toggle-subcategory-btn"><i class="fas fa-chevron-down"></i></button>
+                        <ul class="subcategory-list">
+                            <!-- 子分类将通过 JavaScript 动态生成 -->
+                            <li class="add-subcategory-item">
+                                <button class="add-subcategory-btn"><i class="fas fa-plus"></i></button>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="category-item">
+                        <a href="#" class="category-link"><i class="fas fa-book-open"></i> 书籍阅读笔记</a>
+                        <button class="toggle-subcategory-btn"><i class="fas fa-chevron-down"></i></button>
+                        <ul class="subcategory-list">
+                            <!-- 子分类将通过 JavaScript 动态生成 -->
+                            <li class="add-subcategory-item">
+                                <button class="add-subcategory-btn"><i class="fas fa-plus"></i></button>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="category-item">
+                        <a href="#" class="category-link"><i class="fas fa-newspaper"></i> 公众号推文</a>
+                        <button class="toggle-subcategory-btn"><i class="fas fa-chevron-down"></i></button>
+                        <ul class="subcategory-list">
+                            <!-- 子分类将通过 JavaScript 动态生成 -->
+                            <li class="add-subcategory-item">
+                                <button class="add-subcategory-btn"><i class="fas fa-plus"></i></button>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="category-item">
+                        <a href="#" class="category-link"><i class="fas fa-comment"></i> 小红书笔记</a>
+                        <button class="toggle-subcategory-btn"><i class="fas fa-chevron-down"></i></button>
+                        <ul class="subcategory-list">
+                            <!-- 子分类将通过 JavaScript 动态生成 -->
+                            <li class="add-subcategory-item">
+                                <button class="add-subcategory-btn"><i class="fas fa-plus"></i></button>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="category-item">
+                        <a href="#" class="category-link"><i class="fas fa-briefcase"></i> 工作技能类文档</a>
+                        <button class="toggle-subcategory-btn"><i class="fas fa-chevron-down"></i></button>
+                        <ul class="subcategory-list">
+                            <!-- 子分类将通过 JavaScript 动态生成 -->
+                            <li class="add-subcategory-item">
+                                <button class="add-subcategory-btn"><i class="fas fa-plus"></i></button>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="add-category-item">
+                        <button class="add-category-btn"><i class="fas fa-plus"></i> 新建分类</button>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 视图切换 -->
+            <div class="view-switcher">
+                <button class="view-btn active" data-view="list">列表视图</button>
+                <button class="view-btn" data-view="timeline">时间轴视图</button>
+                <div class="view-filters">
+                    <select class="filter-select" id="timeline-filter">
+                        <option value="all">全部</option>
+                        <option value="category">按创建时间</option>
+                        <option value="tag">按标签</option>
+                    </select>
+                </div>
+                <div class="batch-actions" style="display: none;">
+                    <button class="batch-btn" id="batch-move">移动分类</button>
+                    <button class="batch-btn" id="batch-tag">添加标签</button>
+                    <button class="batch-btn" id="batch-delete">删除</button>
+                    <button class="batch-btn" id="batch-export">导出</button>
+                </div>
+                <button class="batch-toggle-btn" id="batch-toggle">批量操作</button>
+            </div>
+            
+            <!-- 知识列表 -->
+            <div class="knowledge-list" id="knowledge-list">
+                <!-- 知识条目将通过 JavaScript 动态生成 -->
+            </div>
+            
+            <!-- 时间轴视图 -->
+            <div class="timeline-view" id="timeline-view" style="display: none;">
+                <!-- 时间轴内容将通过 JavaScript 动态生成 -->
+            </div>
+            
+            <!-- 知识详情页 -->
+            <div class="knowledge-detail" id="knowledge-detail" style="display: none;">
+                <div class="detail-header">
+                    <button class="back-btn"><i class="fas fa-arrow-left"></i> 返回列表</button>
+                    <h2 id="detail-title"></h2>
+                    <div class="detail-actions">
+                        <button class="favorite-btn" id="favorite-btn"><i class="far fa-star"></i> 收藏</button>
+                        <button class="review-btn" id="review-btn"><i class="fas fa-calendar-alt"></i> 回顾提醒</button>
+                        <button class="comment-btn" id="comment-btn"><i class="fas fa-comment"></i> 复盘批注</button>
+                        <button class="edit-btn"><i class="fas fa-edit"></i> 编辑</button>
+                        <button class="delete-btn"><i class="fas fa-trash"></i> 删除</button>
+                    </div>
+                </div>
+                <div class="detail-meta">
+                    <span class="category-tag" id="detail-category"></span>
+                    <span class="date" id="detail-date"></span>
+                    <span class="review-time" id="detail-review-time"></span>
+                    <span class="private-badge" id="detail-private"><i class="fas fa-lock"></i> 私密</span>
+                </div>
+                <div class="detail-content" id="detail-content"></div>
+                <div class="detail-tags">
+                    <span class="tags-label">标签：</span>
+                    <span class="tags" id="detail-tags"></span>
+                </div>
+                <!-- 复盘批注 -->
+                <div class="comment-section" id="comment-section" style="display: none;">
+                    <h3>复盘批注</h3>
+                    <textarea class="comment-content" id="comment-content" rows="5" placeholder="写下你的复盘想法..."></textarea>
+                    <button class="save-comment-btn" id="save-comment-btn">保存批注</button>
+                    <div class="comments-list" id="comments-list">
+                        <!-- 批注将通过 JavaScript 动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 右侧辅助面板 -->
+        <aside class="right-panel">
+            <div class="panel-header">
+                <h3>辅助面板</h3>
+                <button class="toggle-right-panel-btn"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="panel-content">
+                <div class="panel-section">
+                <h3 class="panel-title" onclick="togglePanelSection('recent-list')">最近 7 天访问 <i class="fas fa-chevron-down"></i></h3>
+                <ul class="recent-list" id="recent-list" style="display: none;">
+                    <!-- 最近访问将通过 JavaScript 动态生成 -->
+                </ul>
+            </div>
+        <div class="panel-section">
+            <h3 class="panel-title" onclick="togglePanelSection('favorite-list')">星标收藏 <i class="fas fa-chevron-down"></i></h3>
+            <ul class="favorite-list" id="favorite-list" style="display: none;">
+                <!-- 星标收藏将通过 JavaScript 动态生成 -->
+            </ul>
+        </div>
+        <div class="panel-section">
+            <h3 class="panel-title" onclick="togglePanelSection('review-list')">待回顾内容 <i class="fas fa-chevron-down"></i></h3>
+            <ul class="review-list" id="review-list" style="display: none;">
+                <!-- 待回顾内容将通过 JavaScript 动态生成 -->
+            </ul>
+        </div>
+            <div class="panel-section">
+                <h3>内容统计</h3>
+                <div class="stats">
+                    <div class="stat-item">
+                        <span class="stat-number">12</span>
+                        <span class="stat-label">知识条目</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">6</span>
+                        <span class="stat-label">分类</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-number">8</span>
+                        <span class="stat-label">标签</span>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-section" id="related-content" style="display: none;">
+                <h3>相关内容</h3>
+                <ul class="related-list" id="related-list">
+                    <!-- 相关内容将通过 JavaScript 动态生成 -->
+                </ul>
+            </div>
+            </div>
+        </aside>
+
+        <!-- 底部信息 -->
+        <footer class="footer">
+            <div class="footer-left">
+                <span class="storage-status">数据已保存</span>
+                <span class="version">版本 1.0.0</span>
+            </div>
+            <div class="footer-right">
+                <button class="feedback-btn"><i class="fas fa-comment-dots"></i> 反馈</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 新增知识弹窗 -->
+    <div class="modal" id="add-knowledge-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>新增知识</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group">
+                        <label for="title">标题</label>
+                        <input type="text" id="title" placeholder="请输入知识标题">
+                    </div>
+                    <div class="form-group">
+                        <label for="category">分类</label>
+                        <select id="category">
+                            <option value="all">全部</option>
+                            <option value="life">生活感悟随笔</option>
+                            <option value="book">书籍阅读笔记</option>
+                            <option value="wechat">公众号推文</option>
+                            <option value="xiaohongshu">小红书笔记</option>
+                            <option value="work">工作技能类文档</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="subcategory">子分类</label>
+                        <div class="subcategory-container">
+                            <select id="subcategory">
+                                <option value="">无</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="content">内容</label>
+                        <div class="rich-text-editor">
+                            <div class="editor-toolbar">
+                                <button type="button" class="toolbar-btn" data-action="bold"><i class="fas fa-bold"></i></button>
+                                <button type="button" class="toolbar-btn" data-action="italic"><i class="fas fa-italic"></i></button>
+                                <button type="button" class="toolbar-btn" data-action="list-ul"><i class="fas fa-list-ul"></i></button>
+                                <button type="button" class="toolbar-btn" data-action="list-ol"><i class="fas fa-list-ol"></i></button>
+                                <button type="button" class="toolbar-btn" data-action="image"><i class="fas fa-image"></i></button>
+                                <button type="button" class="toolbar-btn" data-action="paste-link"><i class="fas fa-link"></i> 粘贴链接</button>
+                            </div>
+                            <div class="editor-content" id="content" contenteditable="true" placeholder="请输入知识内容"></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="tags">标签</label>
+                        <div class="tags-container">
+                            <input type="text" id="tags" placeholder="请输入标签，用逗号分隔">
+                            <div class="tags-dropdown" id="tags-dropdown">
+                                <div class="tags-search">
+                                    <input type="text" id="tags-search" placeholder="搜索标签...">
+                                </div>
+                                <div class="tags-list" id="tags-list">
+                                    <!-- 标签将通过 JavaScript 动态生成 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="privacy">私密保护</label>
+                        <select id="privacy">
+                            <option value="public">公开</option>
+                            <option value="private">私密</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn">取消</button>
+                        <button type="button" class="save-btn">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 回顾提醒设置弹窗 -->
+    <div class="modal" id="review-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>设置回顾提醒</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group">
+                        <label for="review-date">提醒时间</label>
+                        <input type="date" id="review-date" class="form-control" min="">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn">取消</button>
+                        <button type="button" class="save-btn">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. 首次改名弹窗（默认隐藏） -->
+    <div class="modal-overlay hidden" id="renameModal">
+        <div class="modal-container">
+            <h3 class="modal-title">欢迎使用个人知识库 🎉</h3>
+            <div class="modal-content">
+                这是你第一次使用知识库，给它起个专属名字吧～
+            </div>
+            <input type="text" class="modal-input" id="kbNameInput" placeholder="例如：我的成长知识库、职场技能库...">
+            <div class="modal-btn-group">
+                <button class="modal-btn btn-confirm" onclick="confirmRename()">确认</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 备份弹窗 -->
+    <div class="modal" id="backup-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>导出备份</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="backup-options">
+                    <button class="backup-option-btn" id="download-local-btn">下载本地</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 设置弹窗 -->
+    <div class="modal" id="settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>设置</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form>
+                    <div class="form-group">
+                        <label for="kbName">知识库名称</label>
+                        <input type="text" id="kbName" placeholder="请输入知识库名称">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="cancel-btn" id="settings-cancel-btn">取消</button>
+                        <button type="submit" class="save-btn" id="settings-save-btn">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 使用说明弹窗 -->
+    <div class="modal" id="help-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>使用说明</h3>
+                <button class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-content">
+                    <h4>知识库功能说明</h4>
+                    <ul>
+                        <li><strong>新建知识</strong>：点击右上角的"新建"按钮，填写标题、分类、子分类、内容和标签，创建新的知识条目。</li>
+                        <li><strong>导入</strong>：支持导入文本文件，自动创建新的知识条目。</li>
+                        <li><strong>备份</strong>：功能开发中，敬请期待。</li>
+                        <li><strong>设置</strong>：功能开发中，敬请期待。</li>
+                        <li><strong>使用说明</strong>：查看本说明文档。</li>
+                        <li><strong>分类管理</strong>：左侧显示分类列表，支持展开/折叠子分类，右键点击子分类可删除。</li>
+                        <li><strong>子分类创建</strong>：在编辑知识时，选择分类后，从子分类下拉列表中选择"新建二级分类"。</li>
+                        <li><strong>知识管理</strong>：点击知识条目查看详情，支持编辑、删除、收藏、设置回顾提醒和添加批注。</li>
+                        <li><strong>搜索功能</strong>：在顶部搜索框输入关键词，搜索知识标题、内容和标签。</li>
+                        <li><strong>标签管理</strong>：知识可以添加多个标签，点击标签可以过滤显示相关知识。</li>
+                        <li><strong>批量操作</strong>：支持批量移动分类、添加标签、删除和导出知识。</li>
+                        <li><strong>私密保护</strong>：知识可以设置为私密，私密知识会显示锁图标。</li>
+                        <li><strong>回顾提醒</strong>：为知识设置回顾时间，到期后会在待回顾列表中显示。</li>
+                        <li><strong>复盘批注</strong>：为知识添加批注，记录学习心得和思考。</li>
+                        <li><strong>最近访问</strong>：右侧面板显示最近7天访问的知识。</li>
+                        <li><strong>星标收藏</strong>：收藏重要的知识，在右侧面板显示。</li>
+                        <li><strong>待回顾内容</strong>：显示设置了回顾提醒的知识，按提醒时间排序。</li>
+                        <li><strong>内容统计</strong>：右侧面板显示知识条目、分类和标签的数量。</li>
+                        <li><strong>悬浮速记</strong>：右下角的悬浮按钮，快速创建新的知识条目。</li>
+                        <li><strong>知识库名称</strong>：顶部的知识库名称可以直接编辑，自动保存。</li>
+                    </ul>
+                    <h4>快捷键</h4>
+                    <ul>
+                        <li><strong>Ctrl+K</strong>：聚焦到搜索框</li>
+                    </ul>
+                    <h4>二级分类说明</h4>
+                    <p>目前书籍阅读笔记下的二级分类有：文学、心理学、职场技能等。</p>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="cancel-btn" id="help-cancel-btn">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <script src="knowledge_base.js"></script>
+</body>
+</html>
