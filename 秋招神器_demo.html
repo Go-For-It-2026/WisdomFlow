@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>秋招神器 · AI求职匹配引擎 Demo v3</title>
+<style>
+:root{
+  --bg:#f7f8fa;--card:#fff;--border:#e8eaed;--text:#1a1a2e;--muted:#6b7280;
+  --primary:#6366f1;--primary-d:#4f46e5;--primary-l:#eef2ff;
+  --high:#059669;--high-bg:#d1fae5;--high-t:#065f46;
+  --mid:#d97706;--mid-bg:#fef3c7;--mid-t:#92400e;
+  --low:#dc2626;--low-bg:#fee2e2;--low-t:#991b1b;
+  --accent:#f59e0b;--accent-bg:#fffbeb;
+  --shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04);
+  --shadow-lg:0 10px 30px rgba(0,0,0,.08),0 4px 12px rgba(0,0,0,.04);
+  --radius:14px;--radius-sm:8px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;-webkit-font-smoothing:antialiased}
+.hidden{display:none!important}
+
+/* ===== Header & Tabs ===== */
+header{background:var(--card);border-bottom:1px solid var(--border);padding:0 28px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.header-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.logo-dot{width:28px;height:28px;background:linear-gradient(135deg,var(--primary),#8b5cf6);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px}
+.logo span{color:var(--muted);font-weight:400;font-size:13px;margin-left:6px}
+.tabs{display:flex;gap:2px}
+.tab{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);cursor:pointer;padding:9px 16px;border-bottom:2.5px solid transparent;transition:.15s;font-weight:500;user-select:none}
+.tab:hover{color:var(--primary-d);background:var(--primary-l)}
+.tab.active{color:var(--primary-d);font-weight:700;border-bottom-color:var(--primary)}
+.tab .tab-badge{background:var(--low);color:#fff;font-size:10px;padding:1px 6px;border-radius:10px;font-weight:700}
+.btn-gear{background:none;border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;color:var(--muted);font-family:inherit;font-weight:600;transition:.15s}
+.btn-gear:hover{border-color:var(--primary);color:var(--primary-d);background:var(--primary-l)}
+.btn-gear .dot-ok{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--high);margin-left:5px}
+.btn-gear .dot-no{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--low);margin-left:5px}
+
+/* ===== Layout ===== */
+main{max-width:920px;margin:0 auto;padding:24px 20px 80px}
+.view{animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.view-title{font-size:21px;font-weight:700;margin-bottom:4px}
+.view-sub{color:var(--muted);font-size:13.5px;margin-bottom:20px}
+
+/* ===== Cards & Forms ===== */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px 24px;margin-bottom:14px;box-shadow:var(--shadow)}
+.card-title{font-size:15px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.card-hint{font-size:12.5px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px;font-weight:500}
+.field input,.field textarea,.field select{width:100%;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px;font-size:14px;font-family:inherit;background:#fafbfc;transition:.15s}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--primary);background:#fff;box-shadow:0 0 0 3px var(--primary-l)}
+.field textarea{resize:vertical;min-height:60px}
+.field-row{display:flex;gap:12px}
+.field-row .field{flex:1}
+
+/* 动态经历条目 */
+.exp-item{border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:10px;background:#fafbfc;position:relative}
+.exp-item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.exp-item-head strong{font-size:13.5px;color:var(--primary-d)}
+.btn-del{background:none;border:none;color:#c23b3b;cursor:pointer;font-size:12.5px;padding:2px 8px;border-radius:6px;font-weight:600}
+.btn-del:hover{background:var(--low-bg)}
+.btn-add{background:var(--primary-l);color:var(--primary-d);border:1.5px dashed var(--primary);border-radius:var(--radius-sm);padding:9px;width:100%;cursor:pointer;font-size:13px;font-weight:600;transition:.15s;margin-top:4px}
+.btn-add:hover{background:var(--primary);color:#fff;border-style:solid}
+
+/* 上传区 */
+.upload-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:22px;text-align:center;cursor:pointer;transition:.2s;background:#fafbfc;margin-bottom:6px}
+.upload-zone:hover{border-color:var(--primary);background:var(--primary-l)}
+.upload-zone .upload-icon{font-size:26px;margin-bottom:6px}
+.upload-zone .upload-text{font-size:14px;font-weight:600}
+.upload-zone .upload-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.upload-status{font-size:13px;color:var(--primary-d);text-align:center;padding:8px;font-weight:600}
+
+/* 赛道标签云 */
+.track-cloud{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.track-tag{background:#fff;border:1px solid var(--border);border-radius:20px;padding:4px 13px;font-size:12.5px;cursor:pointer;transition:.15s;font-weight:500}
+.track-tag:hover{border-color:var(--primary);color:var(--primary-d);background:var(--primary-l)}
+
+/* 性格标签 */
+.personality-cloud{display:flex;flex-wrap:wrap;gap:7px}
+.p-tag{background:#fff;border:1px solid var(--border);border-radius:20px;padding:4px 13px;font-size:12.5px;cursor:pointer;transition:.15s;font-weight:500;user-select:none}
+.p-tag.on{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600}
+
+/* 按钮 */
+.btn{padding:10px 26px;border-radius:var(--radius-sm);font-size:14.5px;font-weight:600;cursor:pointer;border:none;transition:.2s;font-family:inherit}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-d);box-shadow:0 4px 12px rgba(99,102,241,.3)}
+.btn-primary:disabled{background:#c7c9ff;cursor:not-allowed;box-shadow:none}
+.btn-outline{background:var(--card);color:var(--primary-d);border:1.5px solid var(--primary)}
+.btn-outline:hover{background:var(--primary-l)}
+.btn-sm{padding:6px 14px;font-size:12.5px;border-radius:6px}
+
+/* ===== 设置弹窗 ===== */
+.modal-mask{position:fixed;inset:0;background:rgba(20,20,35,.45);z-index:400;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:var(--radius);max-width:480px;width:100%;box-shadow:var(--shadow-lg);padding:24px 26px;max-height:90vh;overflow-y:auto}
+.modal h3{font-size:17px;margin-bottom:6px}
+.modal .modal-sub{font-size:12.5px;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.modal .field input{background:#fff}
+.modal-actions{display:flex;gap:10px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.modal-test-msg{font-size:12.5px;margin-top:8px}
+
+/* ===== 匹配页 ===== */
+.jd-add-box{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 22px;margin-bottom:16px;box-shadow:var(--shadow)}
+.jd-add-box .field-row-start{display:flex;gap:12px;margin-bottom:10px}
+.jd-add-box .field-row-start .field{margin-bottom:0}
+.filter-bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.filter-bar select{border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:13px;background:#fff;font-family:inherit;color:var(--text)}
+.filter-bar .filter-count{font-size:12.5px;color:var(--muted);margin-left:auto}
+
+/* 公司分组 */
+.company-group{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;box-shadow:var(--shadow);overflow:hidden}
+.company-head{padding:14px 20px;background:#f9fafb;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.company-name{font-size:15.5px;font-weight:700;flex:1}
+.company-meta{font-size:12px;color:var(--muted)}
+.jd-row{display:flex;align-items:center;gap:14px;padding:13px 20px;border-bottom:1px solid #f3f4f6;cursor:pointer;transition:.15s}
+.jd-row:last-child{border-bottom:none}
+.jd-row:hover{background:var(--primary-l)}
+.jd-row-info{flex:1;min-width:0}
+.jd-row-role{font-size:14px;font-weight:600}
+.jd-row-summary{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jd-row-match{text-align:right;min-width:86px}
+.match-badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11.5px;font-weight:700;margin-bottom:2px}
+.match-badge.high{background:var(--high-bg);color:var(--high-t)}
+.match-badge.mid{background:var(--mid-bg);color:var(--mid-t)}
+.match-badge.low{background:var(--low-bg);color:var(--low-t)}
+.match-score{font-size:19px;font-weight:800;line-height:1.1}
+.match-score.high{color:var(--high)}.match-score.mid{color:var(--mid)}.match-score.low{color:var(--low)}
+.match-conf{font-size:10.5px;color:var(--muted)}
+.jd-row-del{background:none;border:none;color:#c9ccd1;font-size:16px;cursor:pointer;padding:4px 6px;border-radius:6px;opacity:0;transition:.15s}
+.jd-row:hover .jd-row-del{opacity:1}
+.jd-row-del:hover{color:var(--low);background:var(--low-bg)}
+.first-choice{background:var(--primary-l);color:var(--primary-d);font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:10px}
+
+/* ===== 深度诊断 ===== */
+.dx-back{background:none;border:none;color:var(--primary-d);cursor:pointer;font-size:13.5px;font-weight:600;margin-bottom:12px;padding:4px 0}
+.dx-back:hover{text-decoration:underline}
+.dx-header{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px 26px;box-shadow:var(--shadow-lg);margin-bottom:14px}
+.dx-header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px}
+.dx-jd-info h3{font-size:18px}
+.dx-jd-company{font-size:13px;color:var(--muted);margin-top:2px}
+.dx-match-box{text-align:right}
+.dx-match-score{font-size:30px;font-weight:800;line-height:1}
+.dx-match-label{font-size:12px;color:var(--muted)}
+.dx-match-bar{height:8px;background:#f3f4f6;border-radius:4px;margin-top:8px;overflow:hidden}
+.dx-match-fill{height:100%;border-radius:4px;transition:width .8s ease}
+.dx-match-fill.high{background:var(--high)}.dx-match-fill.mid{background:var(--mid)}.dx-match-fill.low{background:var(--low)}
+.dx-jd-text{background:#f9fafb;border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px;font-size:13px;color:var(--muted);line-height:1.6;white-space:pre-wrap;max-height:180px;overflow-y:auto;margin-top:12px}
+.dx-section-label{font-size:13px;font-weight:700;margin:18px 0 10px;display:flex;align-items:center;gap:6px}
+
+/* 可迁移发现 */
+.transfer-card{background:linear-gradient(135deg,#f5f3ff,#fffbeb);border:2px solid var(--primary);border-radius:var(--radius);padding:22px 26px;margin-bottom:14px;box-shadow:0 4px 20px rgba(99,102,241,.12);animation:glowIn .5s ease}
+@keyframes glowIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+.transfer-badge{display:inline-flex;align-items:center;gap:4px;background:var(--primary);color:#fff;padding:3px 12px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:10px}
+.transfer-title{font-size:15.5px;font-weight:700;margin-bottom:8px}
+.transfer-body{font-size:14px;line-height:1.7;color:#3b3849}
+.transfer-body b{color:var(--primary-d)}
+.transfer-chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:12.5px}
+.transfer-chain-item{background:#fff;border:1px solid var(--border);padding:4px 12px;border-radius:20px;font-weight:600}
+.transfer-chain-arrow{color:var(--primary)}
+
+/* 差距 & 建议 */
+.gap-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:8px;font-size:13px;display:flex;align-items:flex-start;gap:10px;box-shadow:var(--shadow)}
+.gap-icon{font-size:15px;flex-shrink:0;margin-top:1px}
+.gap-text .gap-type{font-size:11px;color:var(--muted);margin-left:4px}
+.sug-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow)}
+.sug-card-header{padding:13px 20px;background:#f9fafb;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sug-loc{font-size:14px;font-weight:700}
+.sug-loc-tag{background:var(--primary-l);color:var(--primary-d);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.sug-section{padding:14px 20px;border-bottom:1px solid #f3f4f6}
+.sug-section:last-child{border-bottom:none}
+.sug-section-label{font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:6px;letter-spacing:.5px}
+.sug-reason{font-size:14px;line-height:1.6}
+.sug-reason b{color:var(--primary-d)}
+.sug-diff{display:flex;gap:12px;flex-wrap:wrap}
+.sug-diff-item{flex:1;min-width:220px}
+.sug-diff-label{font-size:12px;font-weight:600;margin-bottom:4px}
+.sug-diff-label.orig{color:var(--muted)}
+.sug-diff-label.new{color:var(--high)}
+.sug-diff-box{border-radius:var(--radius-sm);padding:10px 14px;font-size:13px;line-height:1.6}
+.sug-diff-box.orig{background:#f9fafb;border:1px solid var(--border);color:var(--muted)}
+.sug-diff-box.new{background:var(--high-bg);border:1px solid #a7f3d0}
+.sug-diff-box.new b{color:var(--high-t)}
+.sug-diff-note{font-size:11px;color:var(--high-t);margin-top:4px;font-style:italic}
+.sug-why{font-size:13px;color:var(--muted);line-height:1.6}
+.sug-why b{color:var(--text)}
+.advise-banner{background:var(--low-bg);border:2px solid #fca5a5;border-radius:var(--radius);padding:18px 24px;margin-bottom:14px;display:flex;gap:12px;align-items:flex-start}
+.advise-icon{font-size:22px;flex-shrink:0}
+.advise-text h4{font-size:15px;color:var(--low-t);margin-bottom:4px}
+.advise-text p{font-size:13px;color:var(--low-t);line-height:1.6}
+
+/* ===== 投递记录 ===== */
+.app-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:16px 20px;margin-bottom:10px;box-shadow:var(--shadow)}
+.app-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.app-company{font-size:13px;color:var(--muted)}
+.app-role{font-size:14.5px;font-weight:700;flex:1}
+.status-badge{padding:3px 12px;border-radius:20px;font-size:11.5px;font-weight:700}
+.st-pending{background:#f3f4f6;color:var(--muted)}
+.st-submitted{background:var(--primary-l);color:var(--primary-d)}
+.st-pass-r{background:var(--high-bg);color:var(--high-t)}
+.st-pass-i{background:var(--high);color:#fff}
+.st-fail{background:var(--low-bg);color:var(--low-t)}
+.app-meta{font-size:12.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.app-note{font-size:13px;background:#fafbfc;border-left:3px solid var(--primary);padding:8px 12px;border-radius:0 8px 8px 0;color:var(--muted);margin-bottom:10px}
+.app-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.app-actions select{border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:12.5px;background:#fff;font-family:inherit}
+.empty-state{text-align:center;padding:50px 20px;color:var(--muted)}
+.empty-state .empty-icon{font-size:36px;margin-bottom:10px}
+
+/* ===== 全局加载遮罩 ===== */
+.ai-mask{position:fixed;inset:0;background:rgba(247,248,250,.75);backdrop-filter:blur(3px);z-index:350;display:flex;align-items:center;justify-content:center}
+.ai-mask-box{background:#fff;border-radius:16px;padding:30px 40px;box-shadow:var(--shadow-lg);text-align:center;max-width:360px}
+.spinner{width:36px;height:36px;border:4px solid var(--primary-l);border-top-color:var(--primary);border-radius:50%;margin:0 auto 14px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-mask-title{font-size:15px;font-weight:700;margin-bottom:4px}
+.ai-mask-sub{font-size:12.5px;color:var(--muted);line-height:1.6}
+.ai-mask-step{font-size:12.5px;color:var(--primary-d);margin-top:10px;font-weight:600}
+
+/* Toast */
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:10px 22px;border-radius:var(--radius-sm);font-size:13.5px;z-index:500;box-shadow:var(--shadow-lg);animation:toastIn .3s ease;max-width:80vw}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+
+@media(max-width:640px){
+  .field-row,.jd-add-box .field-row-start,.sug-diff{flex-direction:column}
+  .jd-row{flex-wrap:wrap}
+  .tabs{overflow-x:auto}
+  .arch-badge{display:none}
+}
+.arch-badge{position:fixed;bottom:20px;right:20px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-size:12px;box-shadow:var(--shadow-lg);z-index:50;max-width:210px}
+.arch-badge-title{font-weight:700;margin-bottom:6px}
+.arch-row{display:flex;align-items:center;gap:6px;padding:3px 0;color:var(--muted)}
+.arch-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.arch-dot.on{background:var(--high)}.arch-dot.off{background:var(--border)}
+.arch-row b{color:var(--text);font-weight:600}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-row">
+    <div class="logo"><div class="logo-dot">⚡</div>秋招神器 <span>AI求职匹配引擎 · v3 真实AI</span></div>
+    <nav class="tabs" id="tabs">
+      <div class="tab active" data-tab="profile">📝 建档画像</div>
+      <div class="tab" data-tab="match">🎯 多岗匹配</div>
+      <div class="tab" data-tab="apps">📋 投递记录 <span class="tab-badge" id="apps-badge">0</span></div>
+    </nav>
+    <button class="btn-gear" onclick="openSettings()">⚙️ AI 设置 <span id="gear-dot" class="dot-no"></span></button>
+  </div>
+</header>
+
+<!-- 设置弹窗 -->
+<div class="modal-mask hidden" id="settings-mask" onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <h3>⚙️ AI 接入设置</h3>
+    <p class="modal-sub">本页是纯前端应用，直接从浏览器调用 OpenAI 兼容接口（DeepSeek / Kimi / 智谱GLM / 通义 / OpenAI 等均可）。API Key 只保存在你本机 localStorage，不会上传到任何服务器。</p>
+    <div class="field"><label>API Base URL（OpenAI 兼容）</label>
+      <input id="cfg-base" placeholder="https://api.deepseek.com/v1"></div>
+    <div class="field"><label>API Key</label>
+      <input id="cfg-key" type="password" placeholder="sk-..."></div>
+    <div class="field"><label>模型名（文本推理，用于匹配诊断）</label>
+      <input id="cfg-model" placeholder="deepseek-chat"></div>
+    <div class="field"><label>视觉模型名（可选，用于解析简历图片；留空则用上面的模型）</label>
+      <input id="cfg-vmodel" placeholder="如 gpt-4o / glm-4v-plus / qwen-vl-plus"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary btn-sm" onclick="saveSettings()">保存</button>
+      <button class="btn btn-outline btn-sm" onclick="testConnection()">测试连接</button>
+      <span class="modal-test-msg" id="test-msg"></span>
+    </div>
+  </div>
+</div>
+
+<!-- AI 加载遮罩 -->
+<div class="ai-mask hidden" id="ai-mask">
+  <div class="ai-mask-box">
+    <div class="spinner"></div>
+    <div class="ai-mask-title" id="ai-mask-title">AI 推理中</div>
+    <div class="ai-mask-sub" id="ai-mask-sub">通常需要 10-40 秒，深度推理才能给出可迁移性发现和四件套建议</div>
+    <div class="ai-mask-step" id="ai-mask-step"></div>
+  </div>
+</div>
+
+<div class="arch-badge">
+  <div class="arch-badge-title">🏗️ 不稀释架构</div>
+  <div class="arch-row"><div class="arch-dot off" id="arch-dot-l0"></div><b>L0 持久画像</b> <span id="arch-l0">草稿</span></div>
+  <div class="arch-row"><div class="arch-dot off"></div><b>L1 偏好画像</b> V2接入</div>
+  <div class="arch-row"><div class="arch-dot on"></div><b>L2 当前会话</b> <span id="arch-l2">—</span></div>
+</div>
+
+<main>
+<!-- ================= 画像 TAB ================= -->
+<section id="view-profile" class="view">
+  <h2 class="view-title">建档画像</h2>
+  <p class="view-sub">画像为持久 source of truth，随时可回来更新——保存后 Agent 内部自动解析、结构化存储（L0层）。写得越具体（尤其项目收获、感触），后续匹配越准。所有数据只存在你本机浏览器。</p>
+
+  <!-- 一键上传简历 -->
+  <div class="card">
+    <div class="card-title">📄 一键导入简历（真实解析）</div>
+    <div class="card-hint">上传现有简历：<b>PDF 自动提取全文文本</b>（本机 pdf.js 完成，不出网）；<b>图片走视觉大模型识别</b>（需在右上角 ⚙️ 配置支持视觉的模型，如 gpt-4o / glm-4v-plus / qwen-vl-plus）。AI 提取教育、实习、项目经历后填充下方表单，你再逐条补充"收获与感触"。</div>
+    <div class="upload-zone" onclick="document.getElementById('resume-file').click()">
+      <div class="upload-icon">📎</div>
+      <div class="upload-text">点击选择本地简历文件（PDF / JPG / PNG）</div>
+      <div class="upload-sub">PDF本机解析 · 图片走多模态 · 原始文件不存储不上传（图片仅发给所配置的模型API）</div>
+    </div>
+    <input type="file" id="resume-file" accept=".pdf,.jpg,.jpeg,.png" class="hidden" onchange="handleResumeUpload(this)">
+    <div id="upload-status" class="upload-status hidden"></div>
+  </div>
+
+  <!-- 教育 -->
+  <div class="card">
+    <div class="card-title">🎓 教育经历</div>
+    <div class="field-row">
+      <div class="field"><label>学校</label><input id="edu-school" placeholder="如：XX大学（985）"></div>
+      <div class="field"><label>学位</label><input id="edu-degree" placeholder="本科"></div>
+      <div class="field"><label>毕业届数</label><input id="edu-grad" placeholder="2026届"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>专业</label><input id="edu-major" placeholder="如：信息管理与信息系统"></div>
+      <div class="field"><label>辅修 / 交换等（选填）</label><input id="edu-minor" placeholder="如：统计学"></div>
+    </div>
+    <div class="field"><label>学业亮点（GPA / 奖项 / 课程，选填，利于匹配研究型岗位）</label><input id="edu-honor" placeholder="如：GPA 3.8/4.0，国家奖学金"></div>
+  </div>
+
+  <!-- 实习 -->
+  <div class="card">
+    <div class="card-title">💼 实习经历 <span style="font-size:12px;color:var(--muted);font-weight:400" id="intern-count"></span></div>
+    <div class="card-hint">💡 每段经历建议包含：<b>做了什么 → 怎么做的 → 结果如何 → 你的收获/感触</b>。收获和感触是 AI 发现可迁移能力的核心素材——"这段实习让我意识到自己更享受从数据里找业务答案"这种话，比罗列职责值钱得多。</div>
+    <div id="intern-list"></div>
+    <button class="btn-add" onclick="addExp('intern')">＋ 添加实习经历</button>
+  </div>
+
+  <!-- 项目 -->
+  <div class="card">
+    <div class="card-title">🚀 项目经历 <span style="font-size:12px;color:var(--muted);font-weight:400" id="project-count"></span></div>
+    <div class="card-hint">💡 个人项目、比赛、课程设计都算。写清楚你的角色、决策点、踩过的坑——面试官和 AI 都更关心"你为什么这么做"。</div>
+    <div id="project-list"></div>
+    <button class="btn-add" onclick="addExp('project')">＋ 添加项目经历</button>
+  </div>
+
+  <!-- 校园 -->
+  <div class="card">
+    <div class="card-title">🏛️ 校园经历 <span style="font-size:12px;color:var(--muted);font-weight:400" id="campus-count"></span></div>
+    <div class="card-hint">💡 社团、学生会、志愿活动、比赛组织。别小看这些——组织类经历是"跨部门协作能力"的最好证明。</div>
+    <div id="campus-list"></div>
+    <button class="btn-add" onclick="addExp('campus')">＋ 添加校园经历</button>
+  </div>
+
+  <!-- 爱好赛道 -->
+  <div class="card">
+    <div class="card-title">🎵 爱好与可迁移能力</div>
+    <div class="card-hint">💡 <b>这是本产品的杀手锏。</b>爱好里隐含的能力（如游戏经历→用户分层直觉、听歌写乐评→内容社区理解）是关键词匹配永远发现不了、但 LLM 能桥接的跨域连接。自由填写"爱好+描述"，写得越具体越好。点击下方赛道标签快速添加：</div>
+    <div class="track-cloud" id="track-cloud">
+      <span class="track-tag" onclick="addHobby('🎮 游戏经历')">🎮 游戏</span>
+      <span class="track-tag" onclick="addHobby('🎵 音乐')">🎵 音乐</span>
+      <span class="track-tag" onclick="addHobby('🎬 短视频/剪辑创作')">🎬 短视频创作</span>
+      <span class="track-tag" onclick="addHobby('✍️ 写作/自媒体博主')">✍️ 写作博主</span>
+      <span class="track-tag" onclick="addHobby('🎙️ 播客/音频')">🎙️ 播客音频</span>
+      <span class="track-tag" onclick="addHobby('📷 摄影/修图')">📷 摄影修图</span>
+      <span class="track-tag" onclick="addHobby('🛒 电商/购物研究')">🛒 电商研究</span>
+      <span class="track-tag" onclick="addHobby('💰 投资理财/炒股')">💰 投资理财</span>
+      <span class="track-tag" onclick="addHobby('🤖 AI工具深度使用')">🤖 AI工具深度玩家</span>
+      <span class="track-tag" onclick="addHobby('📦 数码/科技测评')">📦 数码测评</span>
+      <span class="track-tag" onclick="addHobby('👾 二次元/动漫')">👾 二次元动漫</span>
+      <span class="track-tag" onclick="addHobby('🎤 追星/娱乐消费')">🎤 追星娱乐</span>
+      <span class="track-tag" onclick="addHobby('🏀 体育/健身')">🏀 体育健身</span>
+      <span class="track-tag" onclick="addHobby('🍜 美食/探店点评')">🍜 美食点评</span>
+      <span class="track-tag" onclick="addHobby('🌍 旅行/攻略')">🌍 旅行攻略</span>
+      <span class="track-tag" onclick="addHobby('📺 长视频/追剧观察')">📺 追剧观察</span>
+      <span class="track-tag" onclick="addHobby('🛍️ 直播购物')">🛍️ 直播电商</span>
+      <span class="track-tag" onclick="addHobby('📚 知识付费/网课')">📚 知识付费</span>
+    </div>
+    <div id="hobby-list"></div>
+    <button class="btn-add" onclick="addHobby()">＋ 自定义添加爱好</button>
+  </div>
+
+  <!-- 补充信息 -->
+  <div class="card">
+    <div class="card-title">🧭 补充信息 · 性格与工作习惯</div>
+    <div class="card-hint">💡 用于"岗位气质匹配"：同样是商业分析，字节中台要求快节奏高强度推进，券商研究所要求深度沉得住气。你的性格与工作习惯会影响 AI 对"哪类组织里的哪个岗位"的匹配判断。点击选择符合你的标签：</div>
+    <div class="field"><label>性格标签（多选）</label>
+      <div class="personality-cloud" id="personality-cloud">
+        <span class="p-tag" onclick="this.classList.toggle('on')">数据驱动</span>
+        <span class="p-tag" onclick="this.classList.toggle('on')">逻辑控</span>
+        <span class="p-tag" onclick="this.classList.toggle('on')">好奇心强</span>
+        <span class="p-tag" onclick="this.classList.toggle('on')">执行力强</span>
+        <span class="p-tag" onclick="this.classList.toggle('on')">创意型</span>
+        <span class="p-tag" onclick="this.classList.toggle('on')">社交型</span>
+        <span class="p-tag" onclick="this.classList.toggle('on')">内向专注</span>
+        <span class="p-tag" onclick="this.classList.toggle('on')">抗压强</span>
+        <span class="p-tag" onclick="this.classList.toggle('on')">细节控</span>
+        <span class="p-tag" onclick="this.classList.toggle('on')">结果导向</span>
+      </div>
+    </div>
+    <div class="field"><label>工作习惯（如：先搭框架再动手 / 习惯文档沉淀 / 喜欢和人碰撞想法）</label>
+      <textarea id="work-habit" placeholder="描述你喜欢的工作方式、节奏，AI 会用它匹配团队气质…"></textarea></div>
+    <div class="field-row">
+      <div class="field"><label>团队角色偏好</label>
+        <select id="team-role">
+          <option>主导者（喜欢牵头推动）</option>
+          <option>执行者（擅长落地交付）</option>
+          <option>协调者（善于跨人跨组沟通）</option>
+          <option>创意输出（负责想法和方案）</option>
+          <option selected>灵活，看场景</option>
+        </select>
+      </div>
+      <div class="field"><label>工作节奏偏好</label>
+        <select id="pace-pref">
+          <option>快节奏业务，变化中推进</option>
+          <option>深度研究型，沉下心做透</option>
+          <option selected>两者都能适应</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>城市偏好 / 其他想告诉 AI 的</label><input id="other-pref" placeholder="如：只考虑北京/上海；不接受纯执行岗…"></div>
+  </div>
+
+  <!-- 求职意向 -->
+  <div class="card">
+    <div class="card-title">🎯 求职意向</div>
+    <div class="field"><input id="intent" placeholder="如：互联网大厂 商业分析 / 战略方向 校招"></div>
+    <div class="btn-row" style="display:flex;gap:12px;margin-top:12px;align-items:center;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="saveProfile()">保存画像</button>
+      <button class="btn btn-outline btn-sm" onclick="loadSampleProfile()">载入示例画像（体验用）</button>
+      <span style="font-size:12.5px;color:var(--muted)">保存后写入本机 localStorage（L0 层），匹配时作为固定上下文注入</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 匹配 TAB ================= -->
+<section id="view-match" class="view hidden">
+  <!-- 列表视图 -->
+  <div id="match-list-view">
+    <h2 class="view-title">多岗匹配</h2>
+    <p class="view-sub">按公司添加 JD——同一家公司往往只能投一个第一志愿，AI 在<b>公司内部</b>对多个岗位做匹配排序，帮你定第一/第二志愿。每次添加都会调用真实 LLM 做 P2 岗位结构化 + P3 匹配推理 + P5 建议生成，结果自动缓存，点开即看。</p>
+
+    <div class="jd-add-box">
+      <div class="card-title" style="margin-bottom:10px">➕ 添加岗位 JD</div>
+      <div class="field-row-start">
+        <div class="field" style="max-width:200px"><label>公司名称</label><input id="jd-company" placeholder="如：字节跳动"></div>
+        <div class="field"><label>岗位名称（选填，留空则 AI 自动解析）</label><input id="jd-role" placeholder="如：商业分析（战略方向）"></div>
+      </div>
+      <div class="field"><label>JD 全文（支持从校招系统直接复制粘贴）</label>
+        <textarea id="jd-text" placeholder="粘贴岗位JD全文…" style="min-height:90px"></textarea></div>
+      <div style="display:flex;gap:10px;margin-top:8px;align-items:center">
+        <button class="btn btn-primary btn-sm" id="btn-addjd" onclick="addJD()">匹配并加入</button>
+        <span style="font-size:12px;color:var(--muted)" id="jd-total-count"></span>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <select id="filter-level" onchange="renderCompanies()">
+        <option value="all">全部档位</option>
+        <option value="high">仅高匹配</option>
+        <option value="mid">仅中匹配</option>
+        <option value="low">仅低匹配</option>
+      </select>
+      <select id="filter-company" onchange="renderCompanies()"><option value="all">全部公司</option></select>
+      <select id="sort-by" onchange="renderCompanies()">
+        <option value="score">按匹配度倒序</option>
+        <option value="time">按添加时间</option>
+      </select>
+      <span class="filter-count" id="filter-count"></span>
+    </div>
+
+    <div id="company-list"></div>
+    <div id="match-empty" class="empty-state hidden">
+      <div class="empty-icon">🗂️</div>
+      <div>还没有岗位。粘贴 JD 添加第一家公司的岗位吧</div>
+    </div>
+  </div>
+
+  <!-- 深度诊断子视图 -->
+  <div id="dx-view" class="hidden">
+    <button class="dx-back" onclick="backToList()">← 返回岗位列表</button>
+    <div id="dx-content"></div>
+  </div>
+</section>
+
+<!-- ================= 投递记录 TAB ================= -->
+<section id="view-apps" class="view hidden">
+  <h2 class="view-title">投递记录</h2>
+  <p class="view-sub">所有咨询/匹配过的岗位自动汇总在这里。随时回来更新投递结果——每一次"过/没过"都会作为校准信号增厚画像（L0 只增厚不稀释），让后续匹配越来越准。</p>
+  <div id="apps-list"></div>
+  <div id="apps-empty" class="empty-state hidden">
+    <div class="empty-icon">📭</div>
+    <div>暂无投递记录。去「多岗匹配」深度诊断页点"加入投递跟踪"吧</div>
+  </div>
+</section>
+</main>
+
+<script>
+// ===================== AI 配置 =====================
+const CFG_KEY='qzsq_cfg_v3', STATE_KEY='qzsq_state_v3';
+let cfg={baseUrl:'https://api.deepseek.com/v1',apiKey:'',model:'deepseek-chat',visionModel:''};
+try{const s=JSON.parse(localStorage.getItem(CFG_KEY));if(s)cfg={...cfg,...s};}catch(e){}
+
+function updateGearDot(){
+  document.getElementById('gear-dot').className=cfg.apiKey?'dot-ok':'dot-no';
+}
+function openSettings(){
+  document.getElementById('cfg-base').value=cfg.baseUrl;
+  document.getElementById('cfg-key').value=cfg.apiKey;
+  document.getElementById('cfg-model').value=cfg.model;
+  document.getElementById('cfg-vmodel').value=cfg.visionModel;
+  document.getElementById('test-msg').textContent='';
+  document.getElementById('settings-mask').classList.remove('hidden');
+}
+function closeSettings(){document.getElementById('settings-mask').classList.add('hidden');}
+function saveSettings(){
+  cfg.baseUrl=document.getElementById('cfg-base').value.trim()||'https://api.deepseek.com/v1';
+  cfg.apiKey=document.getElementById('cfg-key').value.trim();
+  cfg.model=document.getElementById('cfg-model').value.trim()||'deepseek-chat';
+  cfg.visionModel=document.getElementById('cfg-vmodel').value.trim();
+  localStorage.setItem(CFG_KEY,JSON.stringify(cfg));
+  updateGearDot();
+  closeSettings();
+  showToast(cfg.apiKey?'设置已保存 · AI 已就绪':'已保存，但未填 API Key，AI 功能不可用');
+}
+function testConnection(){
+  const tmpCfg={
+    baseUrl:document.getElementById('cfg-base').value.trim(),
+    apiKey:document.getElementById('cfg-key').value.trim(),
+    model:document.getElementById('cfg-model').value.trim()
+  };
+  const msg=document.getElementById('test-msg');
+  if(!tmpCfg.apiKey){msg.textContent='⚠️ 请先填 API Key';return;}
+  msg.textContent='⏳ 测试中…';
+  rawChat(tmpCfg,[{role:'user',content:'回复"ok"两个字母即可'}],8)
+    .then(()=>msg.textContent='✅ 连接成功，模型可用')
+    .catch(e=>msg.textContent='❌ '+String(e.message||e).slice(0,120));
+}
+
+// ===================== LLM 客户端（OpenAI 兼容） =====================
+function rawChat(c,messages,maxTokens){
+  const base=c.baseUrl.replace(/\/+$/,'');
+  return fetch(base+'/chat/completions',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+c.apiKey},
+    body:JSON.stringify({model:c.model,messages,temperature:0.4,max_tokens:maxTokens||4000})
+  }).then(async r=>{
+    if(!r.ok){
+      let t='';try{t=await r.text();}catch(e){}
+      throw new Error('API '+r.status+'：'+t.slice(0,180));
+    }
+    const d=await r.json();
+    const content=d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+    if(!content)throw new Error('模型返回为空');
+    return content;
+  });
+}
+function chat(messages){return rawChat(cfg,messages);}
+function extractJSON(text){
+  let t=String(text).trim();
+  const fence=t.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if(fence)t=fence[1].trim();
+  const s=t.indexOf('{'),e=t.lastIndexOf('}');
+  if(s===-1||e===-1)throw new Error('模型未返回JSON，原始输出开头：'+t.slice(0,120));
+  return JSON.parse(t.slice(s,e+1));
+}
+function chatJSON(messages){
+  return chat(messages).then(extractJSON);
+}
+function ensureCfg(){
+  if(!cfg.apiKey){openSettings();showToast('请先在右上角 ⚙️ 配置 API Key 和模型');return false;}
+  return true;
+}
+function aiMask(show,title,step){
+  document.getElementById('ai-mask').classList.toggle('hidden',!show);
+  if(title)document.getElementById('ai-mask-title').textContent=title;
+  document.getElementById('ai-mask-step').textContent=step||'';
+}
+function aiStep(step){document.getElementById('ai-mask-step').textContent=step;}
+
+// ===================== State =====================
+let jdSeq=1, appSeq=1;
+let profileSaved=false;
+let companies=[];   // {name, jds:[{id,role,matchScore,level,confidence,oneLine,jdText,dx}]}
+let applications=[];
+
+const statusMap={
+  "pending":{label:"待投递",cls:"st-pending"},
+  "submitted":{label:"已投递",cls:"st-submitted"},
+  "pass-r":{label:"通过简历筛",cls:"st-pass-r"},
+  "pass-i":{label:"通过面试",cls:"st-pass-i"},
+  "fail-r":{label:"未过简历筛",cls:"st-fail"},
+  "fail-i":{label:"未过面试",cls:"st-fail"},
+  "withdrew":{label:"已放弃",cls:"st-pending"}
+};
+
+// ---- 本地持久化 ----
+function saveState(){
+  collectAll();
+  const st={
+    expData,hobbies,
+    edu:{school:gv('edu-school'),degree:gv('edu-degree'),grad:gv('edu-grad'),major:gv('edu-major'),minor:gv('edu-minor'),honor:gv('edu-honor')},
+    extra:{workHabit:gv('work-habit'),teamRole:gv('team-role'),pacePref:gv('pace-pref'),otherPref:gv('other-pref'),intent:gv('intent'),
+      personality:[...document.querySelectorAll('#personality-cloud .p-tag.on')].map(x=>x.textContent)},
+    companies,applications,profileSaved,jdSeq,appSeq
+  };
+  localStorage.setItem(STATE_KEY,JSON.stringify(st));
+}
+function gv(id){return document.getElementById(id).value;}
+function sv(id,v){if(v!==undefined&&v!==null)document.getElementById(id).value=v;}
+function loadState(){
+  let st=null;
+  try{st=JSON.parse(localStorage.getItem(STATE_KEY));}catch(e){}
+  if(!st)return false;
+  if(st.expData)Object.assign(expData,st.expData);
+  if(st.hobbies){hobbies.length=0;hobbies.push(...st.hobbies);}
+  if(st.edu){sv('edu-school',st.edu.school);sv('edu-degree',st.edu.degree);sv('edu-grad',st.edu.grad);sv('edu-major',st.edu.major);sv('edu-minor',st.edu.minor);sv('edu-honor',st.edu.honor);}
+  if(st.extra){
+    sv('work-habit',st.extra.workHabit);sv('intent',st.extra.intent);sv('other-pref',st.extra.otherPref);
+    if(st.extra.teamRole)[...document.getElementById('team-role').options].forEach(o=>{if(o.value===st.extra.teamRole)o.selected=true;});
+    if(st.extra.pacePref)[...document.getElementById('pace-pref').options].forEach(o=>{if(o.value===st.extra.pacePref)o.selected=true;});
+    (st.extra.personality||[]).forEach(p=>{[...document.querySelectorAll('#personality-cloud .p-tag')].forEach(el=>{if(el.textContent===p)el.classList.add('on');});});
+  }
+  if(st.companies)companies=st.companies;
+  if(st.applications)applications=st.applications;
+  if(st.jdSeq)jdSeq=st.jdSeq;
+  if(st.appSeq)appSeq=st.appSeq;
+  profileSaved=!!st.profileSaved;
+  return true;
+}
+
+// ===================== Tabs =====================
+function goToTab(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+  document.getElementById('view-'+name).classList.remove('hidden');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  document.getElementById('arch-l2').textContent=name==='profile'?'编辑画像':name==='match'?'岗位匹配':'反馈回写';
+  if(name!=='match'){dxViewMode(false);}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>goToTab(t.dataset.tab)));
+
+// ===================== 画像：动态经历条目 =====================
+const expTemplates={
+  intern:{title:"实习经历",fields:[
+    {key:"company",label:"公司 · 职位",ph:"如：字节跳动 · 商业化战略实习生"},
+    {key:"time",label:"时间",ph:"如：2025.06 - 2025.09"},
+    {key:"desc",label:"做了什么 + 怎么做 + 结果",ph:"描述职责、方法与量化结果…",ta:true},
+    {key:"gain",label:"💡 收获 / 感触（强烈建议写，可迁移能力核心素材）",ph:"如：这段实习让我确认自己享受'从数据异动里找业务原因'的过程…",ta:true}
+  ]},
+  project:{title:"项目经历",fields:[
+    {key:"name",label:"项目名 · 你的角色",ph:"如：XX项目 · 独立设计者"},
+    {key:"desc",label:"做了什么 + 关键决策",ph:"描述项目内容、你的决策与权衡…",ta:true},
+    {key:"gain",label:"💡 收获 / 踩坑感触",ph:"如：踩了XX的坑才理解'MVP先砍范围'不是口号…",ta:true}
+  ]},
+  campus:{title:"校园经历",fields:[
+    {key:"name",label:"组织 · 角色",ph:"如：商业咨询社团 · 负责人"},
+    {key:"desc",label:"做了什么 + 结果",ph:"描述活动规模、你的贡献…",ta:true},
+    {key:"gain",label:"💡 收获 / 感触",ph:"如：学会在没有职权时靠方案质量推动别人…",ta:true}
+  ]}
+};
+const expData={intern:[],project:[],campus:[]};
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function expItemHtml(type,idx,data){
+  const tpl=expTemplates[type];
+  const fields=tpl.fields.map(f=>`
+    <div class="field">
+      <label>${f.label}</label>
+      ${f.ta?`<textarea data-type="${type}" data-idx="${idx}" data-key="${f.key}" placeholder="${f.ph}">${esc(data[f.key])}</textarea>`
+            :`<input data-type="${type}" data-idx="${idx}" data-key="${f.key}" placeholder="${f.ph}" value="${esc(data[f.key])}">`}
+    </div>`).join('');
+  return `
+  <div class="exp-item">
+    <div class="exp-item-head"><strong>${tpl.title} ${idx+1}</strong>
+      <button class="btn-del" onclick="delExp('${type}',${idx})">✕ 删除</button></div>
+    ${fields}
+  </div>`;
+}
+function renderExp(type){
+  const list=document.getElementById(type+'-list');
+  list.innerHTML=expData[type].map((d,i)=>expItemHtml(type,i,d)).join('');
+  updateExpCount(type);
+}
+function addExp(type){collectBeforeRender(type);expData[type].push({});renderExp(type);saveState();}
+function collectBeforeRender(type){
+  document.querySelectorAll(`[data-type="${type}"]`).forEach(el=>{
+    const i=+el.dataset.idx,k=el.dataset.key;
+    if(expData[type][i])expData[type][i][k]=el.value;
+  });
+}
+function delExp(type,idx){
+  collectBeforeRender(type);
+  expData[type].splice(idx,1);
+  renderExp(type);
+  saveState();
+  showToast('已删除，画像已更新');
+}
+function updateExpCount(type){
+  const el=document.getElementById(type+'-count');
+  if(el)el.textContent=`（${expData[type].length} 条）`;
+}
+document.addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset&&el.dataset.type){
+    expData[el.dataset.type][+el.dataset.idx][el.dataset.key]=el.value;
+  }
+  if(el.dataset&&el.dataset.hobby!==undefined){
+    if(hobbies[+el.dataset.hobby])hobbies[+el.dataset.hobby][el.dataset.key]=el.value;
+  }
+});
+
+// ===================== 画像：爱好 =====================
+let hobbies=[];
+function hobbyItemHtml(idx,d){
+  return `
+  <div class="exp-item">
+    <div class="exp-item-head"><strong>爱好 ${idx+1}</strong>
+      <button class="btn-del" onclick="delHobby(${idx})">✕ 删除</button></div>
+    <div class="field"><label>爱好名称</label><input data-hobby="${idx}" data-key="name" value="${esc(d.name)}" placeholder="如：🎮 游戏经历 / 🎵 音乐 / 🛒 电商研究…"></div>
+    <div class="field"><label>描述（写得越具体，AI 越能发现可迁移能力——你观察到了什么规律？做过什么和普通玩家/听众不一样的事？）</label>
+      <textarea data-hobby="${idx}" data-key="desc" placeholder="如：对比过几款产品的付费设计差异，发现…">${esc(d.desc)}</textarea></div>
+  </div>`;
+}
+function renderHobbies(){
+  document.getElementById('hobby-list').innerHTML=hobbies.map((d,i)=>hobbyItemHtml(i,d)).join('');
+}
+function addHobby(preset){
+  collectHobbies();
+  hobbies.push({name:preset||"",desc:""});
+  renderHobbies();
+  saveState();
+  if(preset)showToast('已添加「'+preset+'」，补一句具体描述吧');
+}
+function delHobby(idx){collectHobbies();hobbies.splice(idx,1);renderHobbies();saveState();}
+function collectHobbies(){
+  document.querySelectorAll('[data-hobby]').forEach(el=>{
+    const i=+el.dataset.hobby;
+    if(hobbies[i])hobbies[i][el.dataset.key]=el.value;
+  });
+}
+
+// ===================== 简历上传：真实解析 =====================
+let pdfjsReady=false;
+function loadPdfJs(){
+  if(pdfjsReady)return Promise.resolve();
+  return new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';pdfjsReady=true;res();};
+    s.onerror=()=>rej(new Error('pdf.js CDN 加载失败，请检查网络（或改用图片上传）'));
+    document.head.appendChild(s);
+  });
+}
+async function readPdfText(file){
+  await loadPdfJs();
+  const buf=await file.arrayBuffer();
+  const pdf=await window.pdfjsLib.getDocument({data:buf}).promise;
+  let text='';
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i);
+    const c=await page.getTextContent();
+    text+=c.items.map(it=>it.str).join(' ')+'\n';
+  }
+  return text.trim();
+}
+function fileToDataURL(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(r.result);
+    r.onerror=()=>rej(new Error('读取文件失败'));
+    r.readAsDataURL(file);
+  });
+}
+const RESUME_SCHEMA=`{
+  "school":"学校名（含985/211/QS等标签若有）","degree":"学位","grad":"毕业届数","major":"专业","minor":"辅修或空串","honor":"GPA/奖项/核心课程或空串",
+  "interns":[{"company":"公司 · 职位","time":"起止时间","desc":"职责+做法+量化结果（保留原文细节，不要缩水）","gain":"简历中体现的收获感悟，没有则空串"}],
+  "projects":[{"name":"项目名 · 角色","desc":"内容+关键决策","gain":"收获或空串"}],
+  "campus":[{"name":"组织 · 角色","desc":"做了什么+结果","gain":"收获或空串"}],
+  "hobbies":[{"name":"爱好","desc":"简历中与爱好相关的描述，没有则空串"}]
+}`;
+async function handleResumeUpload(input){
+  const file=input.files[0];
+  input.value='';
+  if(!file)return;
+  if(!ensureCfg())return;
+  const st=document.getElementById('upload-status');
+  st.classList.remove('hidden');
+  aiMask(true,'📄 简历解析中','');
+  try{
+    let text='';
+    if(file.type==='application/pdf'||file.name.toLowerCase().endsWith('.pdf')){
+      aiStep('① 本机 pdf.js 提取文本（文件不出网）…');
+      st.textContent='🔍 本机解析 PDF 文本…';
+      text=await readPdfText(file);
+      if(!text||text.length<30)throw new Error('PDF 提取不到文本（可能是扫描件）——请改用截图上传走视觉模型识别');
+    }else{
+      const vm=cfg.visionModel||cfg.model;
+      aiStep('① 转换图片 → 视觉模型 '+vm+' 识别…');
+      st.textContent='🖼️ 视觉模型识别简历图片…';
+      const dataUrl=await fileToDataURL(file);
+      const visionCfg={...cfg,model:vm};
+      const content=await rawChat(visionCfg,[{role:'user',content:[
+        {type:'text',text:'这是一张简历图片。请识别其中的全部内容，完整转录为纯文本（保留结构，不要遗漏实习/项目细节和数字）。'},
+        {type:'image_url',image_url:{url:dataUrl}}
+      ]}],4000);
+      text=typeof content==='string'?content:content.text||JSON.stringify(content);
+    }
+    aiStep('② AI 结构化提取（教育/实习/项目/校园/爱好）…');
+    st.textContent='🤖 AI 结构化提取经历…';
+    const data=await chatJSON([
+      {role:'system',content:'你是简历结构化解析引擎。从简历文本中提取信息并严格输出 JSON。要求：忠实原文，不编造不存在的经历；量化数字原样保留；描述尽量保留原文细节不要过度压缩；文本中没有的字段给空串或空数组。'},
+      {role:'user',content:'简历文本：\n"""\n'+text.slice(0,12000)+'\n"""\n\n请输出如下 JSON schema（只输出JSON）：\n'+RESUME_SCHEMA}
+    ]);
+    // 填表
+    sv('edu-school',data.school);sv('edu-degree',data.degree);sv('edu-grad',data.grad);
+    sv('edu-major',data.major);sv('edu-minor',data.minor);sv('edu-honor',data.honor);
+    expData.intern=(data.interns||[]).map(x=>({company:x.company||'',time:x.time||'',desc:x.desc||'',gain:x.gain||''}));
+    expData.project=(data.projects||[]).map(x=>({name:x.name||'',desc:x.desc||'',gain:x.gain||''}));
+    expData.campus=(data.campus||[]).map(x=>({name:x.name||'',desc:x.desc||'',gain:x.gain||''}));
+    (data.hobbies||[]).forEach(h=>{if(h.name)hobbies.push({name:h.name,desc:h.desc||''});});
+    ['intern','project','campus'].forEach(renderExp);
+    renderHobbies();
+    saveState();
+    st.textContent='✅ 解析完成，已填充表单——请逐条补充「💡 收获/感触」，这是匹配质量的核心素材';
+    showToast('简历解析完成 · 表单已填充，请补充收获与感触');
+  }catch(e){
+    st.textContent='❌ '+String(e.message||e).slice(0,150);
+    showToast('解析失败：'+String(e.message||e).slice(0,80));
+  }finally{
+    aiMask(false);
+  }
+}
+
+// ===================== 示例画像 =====================
+function loadSampleProfile(){
+  sv('edu-school','XX大学（985）');sv('edu-degree','本科');sv('edu-grad','2026届');
+  sv('edu-major','信息管理与信息系统');sv('edu-minor','统计学');sv('edu-honor','');
+  expData.intern=[
+    {company:"字节跳动 · 商业化战略实习生",time:"2025.06 - 2025.09",
+     desc:"负责某垂类广告主增长策略分析，搭建广告投放效率看板，输出3份策略研报支持业务决策；参与Q3广告主拓展优先级排序模型设计",
+     gain:"第一次完整经历'分析→建议→被业务采纳'的闭环，意识到策略建议必须能用业务语言讲清楚；对广告主分层有了直觉"},
+    {company:"美团 · 商业分析实习生",time:"2024.12 - 2025.03",
+     desc:"到店业务DAU异动归因，建立指标分层归因框架，周度监控覆盖3条业务线，定位2次重大异动根因并推动修复",
+     gain:"学会了在数据不全时用'分层排除法'归因；体会到'定位问题'和'推动修复'之间隔着巨大的沟通成本"}
+  ];
+  expData.project=[
+    {name:"秋招神器（AI求职匹配工具）· 独立设计者",
+     desc:"个人AI作品，用LLM做简历语义匹配+能力差距诊断+定向简历改写建议，核心创新是跨域可迁移性发现（如音游经历→用户分层直觉）",
+     gain:"设计过程中想清楚了'AI杠杆在推理不在匹配'；也意识到评估集是AI产品质量的地基"}
+  ];
+  expData.campus=[
+    {name:"商业咨询社团 · 负责人",
+     desc:"组织3届商业案例大赛，带队完成某消费品品牌增长策略咨询项目，从0搭建社团公众号获3000+关注",
+     gain:"从0到1做一件事和在大平台里做事完全不同，学会了资源极度有限时排优先级"}
+  ];
+  hobbies.length=0;
+  hobbies.push(
+    {name:"🎮 音游（节奏游戏）· 5年深度玩家",desc:"节奏游戏5年深度玩家，对难度曲线设计、玩家分层、留存与付费钩子有直觉理解；系统对比过6款主流音游的玩家分层策略与付费设计差异"},
+    {name:"👾 某二次元手游 · 2年",desc:"长期观察该游戏用户分层运营与付费设计，对社区氛围营造和版本节奏有思考"}
+  );
+  sv('intent','互联网大厂 商业分析 / 战略方向 校招');
+  ['intern','project','campus'].forEach(renderExp);
+  renderHobbies();
+  saveState();
+  showToast('示例画像已载入（体验用），可随意修改');
+}
+
+// ===================== 画像保存 & 序列化 =====================
+function collectAll(){
+  ['intern','project','campus'].forEach(collectBeforeRender);
+  collectHobbies();
+}
+function buildProfileJSON(){
+  collectAll();
+  const personality=[...document.querySelectorAll('#personality-cloud .p-tag.on')].map(x=>x.textContent);
+  return {
+    求职意向:gv('intent'),
+    教育:{学校:gv('edu-school'),学位:gv('edu-degree'),届数:gv('edu-grad'),专业:gv('edu-major'),辅修:gv('edu-minor'),亮点:gv('edu-honor')},
+    实习经历:expData.intern,
+    项目经历:expData.project,
+    校园经历:expData.campus,
+    爱好:hobbies,
+    性格与习惯:{性格标签:personality,工作习惯:gv('work-habit'),团队角色:gv('team-role'),节奏偏好:gv('pace-pref'),其他:gv('other-pref')}
+  };
+}
+function saveProfile(){
+  collectAll();
+  profileSaved=true;
+  saveState();
+  document.getElementById('arch-l0').textContent='✅ 已建档';
+  document.getElementById('arch-dot-l0').classList.replace('off','on');
+  showToast('画像已保存至本机（L0 层更新）· 匹配时作为固定上下文注入');
+}
+
+// ===================== 匹配：真实 LLM 推理 =====================
+function levelOf(score){return score>=65?'high':score>=40?'mid':'low';}
+function levelLabel(l){return l==='high'?'高':l==='mid'?'中':'低';}
+
+const MATCH_SYSTEM=`你是一个求职匹配推理引擎（秋招神器），对单个岗位JD做深度诊断。你的输出会直接渲染成产品界面，必须严格输出 JSON。
+
+【推理步骤】
+P2 岗位结构化：从JD拆出显性要求，并反推隐性偏好（如JD强调"owner意识"→偏好自驱型人才；"快节奏"→高强度推进风格）。
+P3 匹配推理：将用户画像与岗位画像做语义匹配（不是关键词匹配），重点发现"看似无关、实则可迁移"的跨域能力连接（例如：音游深度玩家→用户分层/留存钩子直觉→用户运营岗）。
+P5 建议生成：挑选画像中最匹配的1-3段经历，给出"原文→改后"的定向简历改写建议。
+
+【硬性红线】
+1. 绝不编造：改后表述出现的每段经历、每个数字，必须能从画像原文中找到依据或可推导（数字不明确时用 X/Y 占位并提示用户替换真实数字）。
+2. 匹配度低于40且确实无可迁移路径时，advise 必须诚实劝退，并在 body 中列出当前列表里匹配度更高的岗位（会提供给你）。
+3. 概率诚实：matchScore 是"通过初筛的概率推断"而非保证，confidence 给区间。
+4. cards 四件套（reason/orig/revised/why）缺一不可；orig 必须引用画像中的原文表述。
+5. transfer 只有在发现真实可迁移路径时才给（chain 展示推理链），没有就给 null，不硬凑。
+
+【输出 JSON schema】
+{
+  "role": "岗位名（从JD解析，简洁）",
+  "matchScore": 0-100整数,
+  "confidenceLow": 数字, "confidenceHigh": 数字,
+  "oneLine": "一句话总评（30字内，讲清为什么匹配/不匹配）",
+  "transfer": {"title":"可迁移发现标题","body":"详细解释，可含<b>加粗</b>，指出JD哪条要求与画像哪段经历连接","chain":["环节1","环节2","环节3","JD: 对应要求"]} 或 null,
+  "gaps": [{"text":"差距描述，可含<b>加粗</b>","type":"JD显性要求|JD隐性偏好·反推|综合判断"}],
+  "cards": [{"loc":"哪段经历（如：字节跳动 · 商业化战略实习生）","locTag":"实习经历|项目经历|校园经历|爱好·可迁移","reason":"为什么这段最匹配，连到JD哪条具体要求","orig":"画像中的原文表述","revised":"可直接抄进简历的改后表述","note":"数据真实性说明（如：X替换为真实数字，不编造）","why":"为什么这么改：依据JD显性要求/隐性偏好，以及预埋了什么面试钩子"}],
+  "advise": {"title":"建议不投此岗","body":"劝退理由+指向更高匹配岗位"} 或 null
+}
+只输出 JSON，不要输出其他任何文字。`;
+
+function addJD(){
+  const company=document.getElementById('jd-company').value.trim();
+  const roleInput=document.getElementById('jd-role').value.trim();
+  const text=document.getElementById('jd-text').value.trim();
+  if(!company||!text){showToast('请填写公司名并粘贴JD文本');return;}
+  if(!ensureCfg())return;
+  if(!profileSaved){showToast('请先在「建档画像」保存画像（L0），匹配质量取决于画像质量');return;}
+  const btn=document.getElementById('btn-addjd');
+  btn.disabled=true;
+  aiMask(true,'🎯 P2+P3+P5 推理中','');
+  aiStep('① P2 岗位结构化 + 隐性偏好反推…');
+  const profile=buildProfileJSON();
+  const otherJDs=companies.flatMap(c=>c.jds.map(j=>c.name+'·'+j.role+'（'+j.matchScore+'%）')).join('；')||'（暂无其他岗位）';
+  setTimeout(()=>aiStep('② P3 匹配推理 + 可迁移性发现（最耗时）…'),6000);
+  setTimeout(()=>aiStep('③ P5 生成四件套简历建议…'),16000);
+  chatJSON([
+    {role:'system',content:MATCH_SYSTEM},
+    {role:'user',content:'【用户画像（L0 持久层，source of truth）】\n'+JSON.stringify(profile,null,1)+'\n\n【本次目标公司】'+company+'\n【岗位名（用户填写，可能为空）】'+(roleInput||'（从JD自动解析）')+'\n【JD全文】\n"""\n'+text.slice(0,9000)+'\n"""\n\n【用户当前已匹配的其他岗位（用于劝退时指向更优选择）】\n'+otherJDs}
+  ]).then(dx=>{
+    const score=Math.max(0,Math.min(100,Math.round(+dx.matchScore||0)));
+    const jd={
+      id:'jd'+(jdSeq++),
+      role:roleInput||(dx.role||'未知岗位'),
+      matchScore:score,level:levelOf(score),
+      confidence:(dx.confidenceLow!=null?dx.confidenceLow:Math.max(0,score-8))+'%-'+(dx.confidenceHigh!=null?dx.confidenceHigh:score+8)+'%',
+      oneLine:dx.oneLine||'',jdText:text,dx
+    };
+    let g=companies.find(c=>c.name===company);
+    if(!g){g={name:company,jds:[]};companies.push(g);}
+    g.jds.push(jd);
+    document.getElementById('jd-company').value='';
+    document.getElementById('jd-role').value='';
+    document.getElementById('jd-text').value='';
+    renderCompanies();
+    saveState();
+    showToast('✅ 推理完成 · 已加入 '+company+'「'+jd.role+'」');
+  }).catch(e=>{
+    showToast('❌ 推理失败：'+String(e.message||e).slice(0,100));
+  }).finally(()=>{
+    btn.disabled=false;
+    aiMask(false);
+  });
+}
+
+// ===================== 公司分组渲染 =====================
+function renderCompanies(){
+  const fLevel=document.getElementById('filter-level').value;
+  const fCompany=document.getElementById('filter-company').value;
+  const sortBy=document.getElementById('sort-by').value;
+
+  const companySel=document.getElementById('filter-company');
+  const cur=fCompany;
+  companySel.innerHTML='<option value="all">全部公司</option>'+companies.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+  companySel.value=cur;
+
+  let groups=companies.filter(c=>fCompany==='all'||c.name===fCompany).map(c=>{
+    const jds=c.jds.filter(j=>fLevel==='all'||j.level===fLevel);
+    return {...c,jds:[...jds].sort((a,b)=>sortBy==='score'?b.matchScore-a.matchScore:0)};
+  }).filter(c=>c.jds.length>0);
+  groups.sort((a,b)=>sortBy==='score'?(b.jds[0].matchScore-a.jds[0].matchScore):0);
+
+  const totalJDs=companies.reduce((s,c)=>s+c.jds.length,0);
+  document.getElementById('jd-total-count').textContent=`当前 ${companies.length} 家公司 · ${totalJDs} 个岗位`;
+  document.getElementById('filter-count').textContent=`筛选后 ${groups.length} 家公司 / ${groups.reduce((s,c)=>s+c.jds.length,0)} 个岗位`;
+
+  const listEl=document.getElementById('company-list');
+  document.getElementById('match-empty').classList.toggle('hidden',totalJDs>0);
+
+  listEl.innerHTML=groups.map(c=>{
+    const top=c.jds[0];
+    return `
+    <div class="company-group">
+      <div class="company-head">
+        <div class="company-name">${esc(c.name)}</div>
+        <span class="match-badge ${top.level}">最佳 ${top.matchScore}%</span>
+        <span class="company-meta">${c.jds.length} 个岗位 · 建议第一志愿：${esc(top.role.replace(' 校招',''))}</span>
+      </div>
+      ${c.jds.map((j,i)=>`
+        <div class="jd-row" onclick="openDiagnosis('${j.id}')">
+          <div class="jd-row-info">
+            <div class="jd-row-role">${esc(j.role)} ${i===0&&c.jds.length>1?'<span class="first-choice">建议第一志愿</span>':''}</div>
+            <div class="jd-row-summary">${esc(j.oneLine)}</div>
+          </div>
+          <div class="jd-row-match">
+            <div class="match-badge ${j.level}">${levelLabel(j.level)}匹配</div>
+            <div class="match-score ${j.level}">${j.matchScore}%</div>
+            <div class="match-conf">${esc(j.confidence||'')}</div>
+          </div>
+          <button class="jd-row-del" title="删除此JD" onclick="event.stopPropagation();deleteJD('${j.id}')">✕</button>
+        </div>`).join('')}
+    </div>`;
+  }).join('');
+}
+
+function deleteJD(id){
+  companies.forEach(c=>{c.jds=c.jds.filter(j=>j.id!==id);});
+  companies=companies.filter(c=>c.jds.length>0);
+  renderCompanies();
+  saveState();
+  showToast('JD 已删除');
+}
+
+// ===================== 深度诊断（渲染缓存的推理结果） =====================
+let currentJD=null;
+function findJD(id){
+  for(const c of companies){const j=c.jds.find(x=>x.id===id);if(j)return{company:c.name,jd:j};}
+  return null;
+}
+function openDiagnosis(id){
+  const found=findJD(id);
+  if(!found)return;
+  currentJD=found;
+  const jd=found.jd;
+  const dx=jd.dx;
+  const lvl=jd.level;
+  let html=`
+  <div class="dx-header">
+    <div class="dx-header-top">
+      <div class="dx-jd-info"><h3>${esc(jd.role)}</h3><div class="dx-jd-company">${esc(found.company)}</div></div>
+      <div class="dx-match-box">
+        <div class="dx-match-label">匹配度（初筛通过概率推断）</div>
+        <div class="dx-match-score" style="color:var(--${lvl})">${jd.matchScore}%</div>
+        <div class="match-conf">${esc(jd.confidence||'')} 置信区间</div>
+      </div>
+    </div>
+    <div class="dx-match-bar"><div class="dx-match-fill ${lvl}" style="width:${jd.matchScore}%"></div></div>
+    <div style="margin-top:10px;font-size:13px">
+      <span class="match-badge ${lvl}">${levelLabel(lvl)}匹配</span>
+      <span style="color:var(--muted);margin-left:8px">${esc(jd.oneLine)}</span>
+    </div>
+    <div class="dx-jd-text">${esc(jd.jdText)}</div>
+  </div>`;
+
+  if(dx&&dx.transfer){
+    html+=`<div class="dx-section-label">⚡ 可迁移性发现</div>
+    <div class="transfer-card">
+      <div class="transfer-badge">AI 发现的可迁移路径</div>
+      <div class="transfer-title">${dx.transfer.title}</div>
+      <div class="transfer-body">${dx.transfer.body}</div>
+      <div class="transfer-chain">${(dx.transfer.chain||[]).map((c,i)=>`
+        <span class="transfer-chain-item">${esc(c)}</span>${i<dx.transfer.chain.length-1?'<span class="transfer-chain-arrow">→</span>':''}`).join('')}
+      </div>
+    </div>`;
+  }
+  if(dx&&dx.advise){
+    html+=`<div class="advise-banner"><div class="advise-icon">⚠️</div>
+    <div class="advise-text"><h4>${esc(dx.advise.title)}</h4><p>${dx.advise.body}</p></div></div>`;
+  }
+  if(dx&&dx.gaps&&dx.gaps.length){
+    html+=`<div class="dx-section-label">📊 能力差距拆解</div>`;
+    dx.gaps.forEach(g=>{
+      html+=`<div class="gap-item"><div class="gap-icon">${(g.text||'').includes('不覆盖')?'❌':'⚠️'}</div>
+      <div class="gap-text">${g.text}<span class="gap-type">[${esc(g.type)}]</span></div></div>`;
+    });
+  }
+  if(dx&&dx.cards&&dx.cards.length){
+    html+=`<div class="dx-section-label">✍️ 简历改写建议（四件套）</div>`;
+    dx.cards.forEach(card=>{
+      html+=`
+      <div class="sug-card">
+        <div class="sug-card-header"><span class="sug-loc">${esc(card.loc)}</span><span class="sug-loc-tag">${esc(card.locTag)}</span></div>
+        <div class="sug-section"><div class="sug-section-label">① 匹配理由</div><div class="sug-reason">${card.reason}</div></div>
+        <div class="sug-section"><div class="sug-section-label">② 原文 → 改后</div>
+          <div class="sug-diff">
+            <div class="sug-diff-item"><div class="sug-diff-label orig">📄 原文</div><div class="sug-diff-box orig">${esc(card.orig)}</div></div>
+            <div class="sug-diff-item"><div class="sug-diff-label new">✨ 改后（可直接抄进简历）</div><div class="sug-diff-box new">${esc(card.revised)}</div><div class="sug-diff-note">${esc(card.note||'量化数字须在真实可推导范围内，不编造')}</div></div>
+          </div>
+        </div>
+        <div class="sug-section"><div class="sug-section-label">③ 为什么这么改</div><div class="sug-why">${card.why}</div></div>
+      </div>`;
+    });
+  }
+  if(!dx){
+    html+=`<div class="empty-state"><div class="empty-icon">🤖</div><div>该岗位暂无缓存的推理结果</div></div>`;
+  }
+  html+=`
+  <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="trackApplication()">📋 加入投递跟踪</button>
+    <button class="btn btn-outline" onclick="regenJD('${jd.id}')">🔄 重新推理（画像可能已更新）</button>
+    <button class="btn btn-outline" onclick="backToList()">← 返回岗位列表</button>
+  </div>`;
+  document.getElementById('dx-content').innerHTML=html;
+  dxViewMode(true);
+  window.scrollTo({top:0});
+}
+function regenJD(id){
+  const found=findJD(id);
+  if(!found)return;
+  if(!ensureCfg())return;
+  aiMask(true,'🔄 重新推理中','');
+  aiStep('基于最新 L0 画像重新执行 P2+P3+P5…');
+  const profile=buildProfileJSON();
+  const otherJDs=companies.flatMap(c=>c.jds.filter(j=>j.id!==id).map(j=>c.name+'·'+j.role+'（'+j.matchScore+'%）')).join('；')||'（暂无其他岗位）';
+  chatJSON([
+    {role:'system',content:MATCH_SYSTEM},
+    {role:'user',content:'【用户画像（L0 持久层）】\n'+JSON.stringify(profile,null,1)+'\n\n【本次目标公司】'+found.company+'\n【岗位名】'+found.jd.role+'\n【JD全文】\n"""\n'+found.jd.jdText.slice(0,9000)+'\n"""\n\n【其他已匹配岗位】\n'+otherJDs}
+  ]).then(dx=>{
+    const score=Math.max(0,Math.min(100,Math.round(+dx.matchScore||0)));
+    found.jd.dx=dx;
+    found.jd.matchScore=score;found.jd.level=levelOf(score);
+    found.jd.role=dx.role||found.jd.role;
+    found.jd.oneLine=dx.oneLine||found.jd.oneLine;
+    renderCompanies();saveState();
+    openDiagnosis(id);
+    showToast('✅ 已基于最新画像重新推理');
+  }).catch(e=>showToast('❌ 推理失败：'+String(e.message||e).slice(0,100)))
+  .finally(()=>aiMask(false));
+}
+function dxViewMode(isDx){
+  document.getElementById('match-list-view').classList.toggle('hidden',isDx);
+  document.getElementById('dx-view').classList.toggle('hidden',!isDx);
+}
+function backToList(){dxViewMode(false);window.scrollTo({top:0});}
+
+// ===================== 投递记录 =====================
+function renderApps(){
+  const el=document.getElementById('apps-list');
+  document.getElementById('apps-empty').classList.toggle('hidden',applications.length>0);
+  document.getElementById('apps-badge').textContent=applications.filter(a=>['submitted','pass-r','pass-i'].includes(a.status)).length||applications.length;
+  el.innerHTML=applications.map(a=>{
+    const st=statusMap[a.status]||statusMap.pending;
+    return `
+    <div class="app-item">
+      <div class="app-top">
+        <div>
+          <div class="app-company">${esc(a.company)}</div>
+          <div class="app-role">${esc(a.role)}</div>
+        </div>
+        <span class="match-badge ${levelOf(a.score)}">${a.score}%</span>
+        <span class="status-badge ${st.cls}">${st.label}</span>
+      </div>
+      <div class="app-meta"><span>📅 ${esc(a.date)}</span><span>📌 匹配时记录</span></div>
+      ${a.note?`<div class="app-note">📝 ${esc(a.note)}</div>`:''}
+      <div class="app-actions">
+        <label style="font-size:12.5px;color:var(--muted)">更新结果：</label>
+        <select onchange="updateAppStatus('${a.id}',this.value)">
+          ${Object.entries(statusMap).map(([k,v])=>`<option value="${k}" ${a.status===k?'selected':''}>${v.label}</option>`).join('')}
+        </select>
+        <button class="btn btn-outline btn-sm" onclick="promptNote('${a.id}')">📝 补充备注</button>
+        <button class="btn-del" style="margin-left:auto" onclick="deleteApp('${a.id}')">✕ 删除记录</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function trackApplication(){
+  if(!currentJD)return;
+  const exists=applications.find(a=>a.company===currentJD.company&&a.role===currentJD.jd.role);
+  if(exists){showToast('该岗位已在投递记录中');goToTab('apps');return;}
+  const d=new Date();
+  const date=String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  applications.unshift({id:'app'+(appSeq++),company:currentJD.company,role:currentJD.jd.role,
+    score:currentJD.jd.matchScore,status:'pending',date,note:''});
+  renderApps();saveState();
+  showToast('已加入投递跟踪 · 可去「投递记录」补充反馈');
+  goToTab('apps');
+}
+function updateAppStatus(id,status){
+  const a=applications.find(x=>x.id===id);
+  if(!a)return;
+  a.status=status;
+  renderApps();saveState();
+  const isResult=['pass-r','pass-i','fail-r','fail-i'].includes(status);
+  showToast(isResult?'结果已记录 · 画像增厚回路已触发（校准信号回写L0）':'状态已更新');
+}
+function promptNote(id){
+  const a=applications.find(x=>x.id===id);
+  if(!a)return;
+  const note=prompt('补充备注（如：面试官重点追问了数据驱动决策的案例）：',a.note||'');
+  if(note!==null){a.note=note;renderApps();saveState();showToast('备注已保存');}
+}
+function deleteApp(id){
+  applications=applications.filter(a=>a.id!==id);
+  renderApps();saveState();
+  showToast('记录已删除');
+}
+
+// ===================== Toast =====================
+function showToast(msg){
+  const t=document.createElement('div');
+  t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2800);
+}
+
+// ===================== Init =====================
+const restored=loadState();
+['intern','project','campus'].forEach(t=>{if(!restored)expData[t]=[];renderExp(t);});
+renderHobbies();
+if(restored&&profileSaved){
+  document.getElementById('arch-l0').textContent='✅ 已建档';
+  document.getElementById('arch-dot-l0').classList.replace('off','on');
+}
+renderCompanies();
+renderApps();
+updateGearDot();
+if(!cfg.apiKey)showToast('首次使用：点右上角 ⚙️ 配置 AI（API Key + 模型）');
+</script>
+</body>
+</html>
